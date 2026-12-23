@@ -21,8 +21,7 @@ local function insert_template(template_type)
         return
     end
 
-    local default_filename = vim.fn.expand("%:t:r")
-    local default_title = default_filename ~= "" and default_filename:gsub("-", " ")
+    local default_title = vim.fn.expand("%:t:r"):gsub("-", " ")
 
     vim.ui.input({
         prompt = "Template Title (" .. chosen_template .. "): ",
