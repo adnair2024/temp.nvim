@@ -26,7 +26,7 @@ categories = []
     python = [[
 #!/usr/bin/env python3
 """
-Author: Ash
+Author: {{author}}
 Created: {{date}}
 Description: {{title}}
 """

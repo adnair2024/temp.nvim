@@ -1,6 +1,22 @@
 local templates = require("temp.templates")
 local M = {}
 
+local config = {
+    author = nil,
+}
+
+-- Author for {{author}}: setup({ author = ... }), else git's user.name, else $USER.
+local function author()
+    if config.author then
+        return config.author
+    end
+    local name = vim.fn.system({ "git", "config", "user.name" })
+    if vim.v.shell_error == 0 and vim.trim(name) ~= "" then
+        return vim.trim(name)
+    end
+    return vim.env.USER or ""
+end
+
 local function insert_template(template_type)
     -- First check if we are using a blog path, if not check the filetype
     local ft = vim.bo.filetype
@@ -37,6 +53,7 @@ local function insert_template(template_type)
 
         local data = {
             title = input,
+            author = author(),
             date = os.date("%Y-%m-%d"),
             timestamp = templates.iso_timestamp(),
         }
@@ -55,16 +72,30 @@ local function insert_template(template_type)
 end
 
 function M.setup(opts)
-    -- Register commmand allows a template argument (optional) like :Temp hugo_post
+    opts = opts or {}
+    config.author = opts.author
+
+    -- Add or override templates: a string, or a list of lines.
+    for name, template in pairs(opts.templates or {}) do
+        if type(template) == "table" then
+            template = table.concat(template, "\n")
+        end
+        templates.registry[name] = template
+    end
+
+    -- Register the command with an optional template argument, like :Temp hugo_post
     vim.api.nvim_create_user_command("Temp", function(args)
         insert_template(args.args)
     end, {
         nargs = "?",
-        complete = function()
+        complete = function(arglead)
             local keys = {}
-            for k, _ in pairs(templates.registry) do 
-                table.insert(keys, k)
+            for k, _ in pairs(templates.registry) do
+                if k:sub(1, #arglead) == arglead then
+                    table.insert(keys, k)
+                end
             end
+            table.sort(keys)
             return keys
         end,
     })
