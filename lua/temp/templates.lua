@@ -36,7 +36,7 @@ def main():
 
 if __name__ == "__main__":
     main()
-]]
+]],
 }
 
 -- Returns an ISO 8601 timestamp with the local UTC offset, e.g. 2026-12-22T18:41:00-06:00.
@@ -56,7 +56,9 @@ end
 
 function M.render(template_key, data)
     local template = M.registry[template_key]
-    if not template then return nil end
+    if not template then
+        return nil
+    end
 
     for key, value in pairs(data) do
         -- Use a function so "%" in a value (e.g. a title like "100% done") is inserted literally.

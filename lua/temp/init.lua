@@ -28,7 +28,7 @@ local function insert_template(template_type)
         -- Match whole directory names, so "~/blogger/x.py" or "blog.py" don't count.
         if current_file:match("/content/posts?/") or current_file:match("/blog/") then
             chosen_template = "hugo_post"
-        else 
+        else
             chosen_template = ft ~= "" and ft or "markdown"
         end
     end
@@ -48,8 +48,10 @@ local function insert_template(template_type)
     vim.ui.input({
         prompt = "Template Title (" .. chosen_template .. "): ",
         default = default_title,
-    }, function (input) 
-        if not input then return end
+    }, function(input)
+        if not input then
+            return
+        end
 
         local data = {
             title = input,
@@ -102,4 +104,3 @@ function M.setup(opts)
 end
 
 return M
-
