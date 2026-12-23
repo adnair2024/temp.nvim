@@ -17,6 +17,11 @@ local function insert_template(template_type)
         end
     end
 
+    if not vim.bo.modifiable then
+        vim.notify("Buffer is not modifiable", vim.log.levels.WARN)
+        return
+    end
+
     if not templates.registry[chosen_template] then
         vim.notify("No template found for key: " .. chosen_template, vim.log.levels.WARN)
         return
@@ -42,7 +47,10 @@ local function insert_template(template_type)
             return
         end
 
-        vim.api.nvim_buf_set_lines(0, 0, 0, false, lines)
+        -- In a new, empty buffer replace its single blank line instead of pushing it down,
+        -- so the file doesn't end with an extra empty line.
+        local is_empty = vim.api.nvim_buf_line_count(0) == 1 and vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] == ""
+        vim.api.nvim_buf_set_lines(0, 0, is_empty and 1 or 0, false, lines)
     end)
 end
 
