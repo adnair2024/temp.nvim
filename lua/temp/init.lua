@@ -28,7 +28,7 @@ local function insert_template(template_type)
         local data = {
             title = input,
             date = os.date("%Y-%m-%d"),
-            timestamp = os.date("%Y-%m-%dT%H:%M:%S-06:00"),
+            timestamp = templates.iso_timestamp(),
         }
 
         local lines = templates.render(chosen_template, data)
