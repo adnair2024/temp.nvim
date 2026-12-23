@@ -16,6 +16,11 @@ local function insert_template(template_type)
         end
     end
 
+    if not templates.registry[chosen_template] then
+        vim.notify("No template found for key: " .. chosen_template, vim.log.levels.WARN)
+        return
+    end
+
     local default_filename = vim.fn.expand("%:t:r")
     local default_title = default_filename ~= "" and default_filename:gsub("-", " ")
 
