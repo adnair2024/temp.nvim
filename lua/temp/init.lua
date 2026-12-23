@@ -9,7 +9,8 @@ local function insert_template(template_type)
     if not chosen_template or chosen_template == "" then
         -- Find default based on file type
         local current_file = vim.fn.expand("%:p")
-        if current_file:match("content/post") or current_file:match("blog") then
+        -- Match whole directory names, so "~/blogger/x.py" or "blog.py" don't count.
+        if current_file:match("/content/posts?/") or current_file:match("/blog/") then
             chosen_template = "hugo_post"
         else 
             chosen_template = ft ~= "" and ft or "markdown"
