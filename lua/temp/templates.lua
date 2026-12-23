@@ -59,7 +59,10 @@ function M.render(template_key, data)
     if not template then return nil end
 
     for key, value in pairs(data) do
-        template = template:gsub("{{" .. key .. "}}", value)
+        -- Use a function so "%" in a value (e.g. a title like "100% done") is inserted literally.
+        template = template:gsub("{{" .. key .. "}}", function()
+            return tostring(value)
+        end)
     end
 
     return vim.split(template, "\n")
